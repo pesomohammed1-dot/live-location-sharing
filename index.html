@@ -49,7 +49,7 @@ iframe{width:100%;height:300px;border:none;border-radius:14px}
 <script type="module">
 const firebaseConfig={apiKey:"AIzaSyBXuD7D0ZFbJHj38Jj9GiWgAG4E0Vnn5x8",authDomain:"live-location-sharing-3fe64.firebaseapp.com",databaseURL:"https://live-location-sharing-3fe64-default-rtdb.firebaseio.com",projectId:"live-location-sharing-3fe64",storageBucket:"live-location-sharing-3fe64.firebasestorage.app",messagingSenderId:"79616209296",appId:"1:79616209296:web:1741481fbdbd8a5c5bc315"};
 let fbApi;
-async function firebase(){if(fbApi)return fbApi;const [appMod,authMod,dbMod]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")]);const app=appMod.initializeApp(firebaseConfig);await authMod.signInAnonymously(authMod.getAuth(app));fbApi={db:dbMod.getDatabase(app),api:dbMod};return fbApi}
+async function firebase(){if(fbApi)return fbApi;const [appMod,authMod,dbMod]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")]);const app=appMod.initializeApp(firebaseConfig);const userCred=await authMod.signInAnonymously(authMod.getAuth(app));fbApi={uid:userCred.user.uid,db:dbMod.getDatabase(app),api:dbMod};return fbApi}
 const $=id=>document.getElementById(id);
 const status=msg=>$("status").textContent=msg;
 const bytes=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -71,14 +71,14 @@ $("check").onclick=async()=>{
   const f=await firebase();
   if(expired)return;
   const id=Array.from(bytes(16),v=>v.toString(16).padStart(2,"0")).join("");
-  const r=f.api.ref(f.db,"sharedLocations/"+id);
+  const r=f.api.ref(f.db,"secureShares/"+id);
   step="الحذف عند انقطاع الاتصال";
   await f.api.onDisconnect(r).remove();
   if(expired)return;
   const token=encode(bytes(32));
   step="الكتابة";
   cleanup=()=>f.api.remove(r);
-  await f.api.set(r,{iv:encode(bytes(12)),cipher:token});
+  await f.api.set(r,{owner:f.uid,iv:encode(bytes(12)),cipher:token});
   step="القراءة";
   const result=await f.api.get(r);
   if(result.val()?.cipher!==token)throw Error();
@@ -124,7 +124,7 @@ async function publish(s){
   const data=new TextEncoder().encode(JSON.stringify({lat,lng,accuracy,time:p.timestamp,end:s.end}));
   const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},s.key,data);
   if(!visibleSession(s))return;
-  await s.api.set(s.ref,{iv:encode(iv),cipher:encode(cipher)});
+  await s.api.set(s.ref,{owner:s.uid,iv:encode(iv),cipher:encode(cipher)});
   if(!visibleSession(s))return;
   $("actions").hidden=false;
   status("المشاركة نشطة حتى "+new Date(s.end).toLocaleTimeString("ar-EG")+" · آخر تحديث "+new Date(p.timestamp).toLocaleTimeString("ar-EG"));
@@ -145,8 +145,8 @@ $("start").onclick=async()=>{
   s.key=await keyFor(raw);
   const f=await firebase();
   if(!visibleSession(s))return;
-  s.api=f.api;
-  s.ref=f.api.ref(f.db,"sharedLocations/"+id);
+  s.api=f.api;s.uid=f.uid;
+  s.ref=f.api.ref(f.db,"secureShares/"+id);
   await f.api.onDisconnect(s.ref).remove();
   if(!visibleSession(s))return;
   $("link").value=location.origin+location.pathname+"#"+id+"."+encode(raw);
@@ -201,7 +201,7 @@ async function view(){
  status("جارٍ الاتصال…");
  try{
   const key=await keyFor(decode(secret)),f=await firebase();
-  f.api.onValue(f.api.ref(f.db,"sharedLocations/"+id),async snap=>{
+  f.api.onValue(f.api.ref(f.db,"secureShares/"+id),async snap=>{
    const v=++revision,data=snap.val();
    if(!data)return hide("المشاركة متوقفة أو غير متاحة.");
    try{
