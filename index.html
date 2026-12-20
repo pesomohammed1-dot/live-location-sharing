@@ -20,7 +20,7 @@ main{width:min(760px,100%);margin:auto}.head{text-align:center;padding:20px 8px 
 <header class="head">
 <div class="logo">🎁</div><div class="eyebrow">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</div>
 <h1 id="title">مشاركة الموقع المباشر</h1>
-<p class="sub">شارك موقعك مع شخص تختاره. إنت اللي بتبعت الرابط بنفسك، وأي شخص معاه الرابط يقدر يشوف موقعك ويحتفظ بنسخة منه.</p>
+<p class="sub">شارك موقعك مع شخص تختاره. تقدر تختار الإرسال بالبريد أو تبعت الرابط بنفسك. أي شخص معاه الرابط يقدر يشوف موقعك ويحتفظ بنسخة منه.</p>
 </header>
 <article class="panel">
 <section id="sender" hidden>
@@ -32,7 +32,9 @@ main{width:min(760px,100%);margin:auto}.head{text-align:center;padding:20px 8px 
 <div style="font-size:13px;color:#68796b;margin-top:6px">محاولة تحديث كل ١٠ ثوانٍ والصفحة مفتوحة</div>
 </div>
 <p class="muted" style="text-align:center">بعد موافقتك، هنحفظ موقعك الدقيق مشفّرًا على Firebase.</p>
-<button class="primary wide" id="start">أوافق وأبدأ مشاركة موقعي</button>
+<label class="check notice"><input type="checkbox" id="mailConsent" autocomplete="off"><span>أوافق على إرسال رابط موقعي المباشر تلقائيًا مرة واحدة عبر EmailJS إلى <strong dir="ltr">pesomohammed1@gmail.com</strong> لمدة تصل إلى ١٥ دقيقة. إيقاف المشاركة يوقف التحديثات، ولا يسحب الرسالة أو أي نسخة محفوظة.</span></label>
+<button class="primary wide" id="start">بدء المشاركة بدون إرسال بريد</button>
+<p class="status" id="mailStatus" role="status" hidden></p>
 <p class="muted" style="font-size:12px;margin:10px 2px 0">تقدر توقف المشاركة في أي وقت. التحديثات بتتوقف مؤقتًا لما تخفي الصفحة وبتستأنف لما ترجع قبل انتهاء المدة.</p>
 <button class="danger wide" id="stop" disabled>إيقاف مشاركة الموقع</button>
 </section>
@@ -102,10 +104,42 @@ $("check").onclick=async()=>{
   $("check").disabled=$("start").disabled=false;
  }
 };
+const consent=$("mailConsent");
+function resetEmail(){
+ consent.disabled=false;
+ consent.checked=false;
+ $("mailStatus").hidden=true;
+ $("mailStatus").textContent="";
+ $("start").textContent="بدء المشاركة بدون إرسال بريد";
+}
+resetEmail();
+consent.onchange=()=>{
+ $("start").textContent=consent.checked?"مشاركة موقعي وإرسال الرابط بالبريد الآن":"بدء المشاركة بدون إرسال بريد";
+};
+async function notifyOnce(s){
+ if(!s.email||s.attempted||!visibleSession(s))return;
+ s.attempted=true;
+ const el=$("mailStatus");
+ el.hidden=false;
+ el.textContent="جارٍ إرسال رابط الموقع إلى pesomohammed1@gmail.com…";
+ try{
+  const link=$("link").value;
+  const result=await fetch("https://api.emailjs.com/api/v1.0/email/send",{
+   method:"POST",headers:{"Content-Type":"application/json"},referrerPolicy:"no-referrer",signal:s.controller.signal,
+   body:JSON.stringify({service_id:"service_jor0rdv",template_id:"template_ttechpb",user_id:"zdsXpJ6teuY23xJ1E",
+    template_params:{room_link:link,maps_link:link,started_at:new Date().toLocaleString("ar-EG")}})
+  });
+  if(!result.ok)throw Error();
+  if(session===s)el.textContent="قبلت خدمة البريد إرسال الرابط إلى pesomohammed1@gmail.com.";
+ }catch{
+  if(session===s)el.textContent="تعذّر تأكيد إرسال البريد. المشاركة نشطة ويمكنك نسخ الرابط بنفسك.";
+ }
+}
 function stop(message){
  const s=session;
  if(!s)return;
  session=null;
+ s.controller.abort();resetEmail();
  clearInterval(s.timer);
  clearTimeout(s.deadline);
  $("actions").hidden=$("stop").disabled=true;
@@ -135,6 +169,7 @@ async function publish(s){
   await s.api.set(s.ref,{owner:s.uid,iv:encode(iv),cipher:encode(cipher)});
   if(!visibleSession(s))return;
   $("actions").hidden=false;
+  void notifyOnce(s);
   status("المشاركة نشطة حتى "+new Date(s.end).toLocaleTimeString("ar-EG")+" · آخر تحديث "+new Date(p.timestamp).toLocaleTimeString("ar-EG"));
  }catch(e){
   if(session===s)stop(e.code===1?"رفضت إذن الموقع. توقفت المشاركة.":e.code===2||e.code===3?"تعذر تحديد الموقع. تأكد من تشغيل GPS وحاول تاني.":"تعذر حفظ الموقع. توقفت المشاركة.");
@@ -143,7 +178,8 @@ async function publish(s){
 $("start").onclick=async()=>{
  if(session)return;
  if(!navigator.geolocation||!window.isSecureContext||!crypto.subtle)return status("افتح الصفحة في متصفح حديث عبر HTTPS.");
- const s=session={end:Date.now()+duration};
+ const s=session={end:Date.now()+duration,email:consent.checked,controller:new AbortController()};
+ consent.disabled=true;
  $("check").disabled=$("start").disabled=true;
  $("stop").disabled=false;
  status("جارٍ الاتصال بخدمة المشاركة…");
