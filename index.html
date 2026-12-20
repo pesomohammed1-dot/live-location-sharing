@@ -29,6 +29,7 @@ iframe{width:100%;height:300px;border:none;border-radius:14px}
 <p>إنت اللي بتبعت الرابط بنفسك. مفيش إرسال تلقائي. التحديثات بتقف مؤقتًا عند إخفاء الصفحة وبتستأنف لما ترجع قبل انتهاء المدة.</p>
 <button id="start">أوافق وأبدأ مشاركة موقعي</button>
 <button id="stop" hidden>إيقاف المشاركة الآن</button>
+<button id="check" style="background:#e2efed;color:#174545">اختبار الاتصال بدون مشاركة موقعي</button>
 </section>
 <p id="status" role="status">لم تتم مشاركة أي موقع.</p>
 <section id="actions" hidden>
@@ -57,6 +58,42 @@ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const keyFor=b=>crypto.subtle.importKey("raw",b,"AES-GCM",false,["encrypt","decrypt"]);
 const duration=900000;
 let session=null;
+$("check").onclick=async()=>{
+ if(session)return;
+ $("check").disabled=$("start").disabled=true;
+ let step="تسجيل الدخول المجهول",cleanup,expired=false;
+ const timer=setTimeout(()=>{
+  expired=true;
+  status("انتهت مهلة اختبار "+step+". أعد تحميل الصفحة للمحاولة مجددًا.");
+ },20000);
+ try{
+  status("جارٍ اختبار الاتصال ببيانات عشوائية دون طلب الموقع…");
+  const f=await firebase();
+  if(expired)return;
+  const id=Array.from(bytes(16),v=>v.toString(16).padStart(2,"0")).join("");
+  const r=f.api.ref(f.db,"sharedLocations/"+id);
+  step="الحذف عند انقطاع الاتصال";
+  await f.api.onDisconnect(r).remove();
+  if(expired)return;
+  const token=encode(bytes(32));
+  step="الكتابة";
+  cleanup=()=>f.api.remove(r);
+  await f.api.set(r,{iv:encode(bytes(12)),cipher:token});
+  step="القراءة";
+  const result=await f.api.get(r);
+  if(result.val()?.cipher!==token)throw Error();
+  step="الحذف";
+  await cleanup();
+  cleanup=null;
+  status("نجح تسجيل الدخول وكتابة بيانات الاختبار وقراءتها وحذفها. لم نطلب موقعك.");
+ }catch(e){
+  status("فشل اختبار "+step+" ("+(e.code||e.name||"خطأ اتصال")+"). لم نطلب موقعك.");
+  if(cleanup)cleanup().catch(()=>{});
+ }finally{
+  clearTimeout(timer);
+  $("check").disabled=$("start").disabled=false;
+ }
+};
 function stop(message){
  const s=session;
  if(!s)return;
@@ -64,7 +101,7 @@ function stop(message){
  clearInterval(s.timer);
  clearTimeout(s.deadline);
  $("actions").hidden=$("stop").hidden=true;
- $("start").disabled=false;
+ $("check").disabled=$("start").disabled=false;
  $("link").value=$("notice").textContent="";
  status(message);
  if(s.ref)s.api.remove(s.ref).catch(()=>{if(!session)status(message+" تعذر تأكيد حذف آخر تحديث.")});
@@ -99,7 +136,7 @@ $("start").onclick=async()=>{
  if(session)return;
  if(!navigator.geolocation||!window.isSecureContext||!crypto.subtle)return status("افتح الصفحة في متصفح حديث عبر HTTPS.");
  const s=session={end:Date.now()+duration};
- $("start").disabled=true;
+ $("check").disabled=$("start").disabled=true;
  $("stop").hidden=false;
  status("جارٍ الاتصال بخدمة المشاركة…");
  s.deadline=setTimeout(()=>stop("انتهت مدة المشاركة."),duration);
