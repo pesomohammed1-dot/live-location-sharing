@@ -23,6 +23,25 @@
           ".validate": false
         }
       }
+    },
+    "secureShares": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^[a-f0-9]{32}$/)",
+        ".write": "auth != null && $room.matches(/^[a-f0-9]{32}$/) && (!data.exists() || data.child('owner').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['owner','iv','cipher'])",
+        "owner": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "iv": {
+          ".validate": "newData.isString() && newData.val().length === 16"
+        },
+        "cipher": {
+          ".validate": "newData.isString() && newData.val().length >= 24 && newData.val().length <= 1024"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
