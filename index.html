@@ -12,6 +12,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#e8dfc5 0,transparent 58%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:22px 14px;overflow-x:hidden}.celebration-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.8}.celebration-bg .balloon{position:absolute;bottom:-120px;font-size:clamp(27px,5vw,46px);filter:drop-shadow(0 5px 5px #0002);animation:floatBalloon var(--duration,19s) linear infinite;animation-delay:var(--delay,0s);left:var(--left,10%)}.celebration-bg .burst{position:absolute;width:7px;height:7px;border-radius:50%;left:var(--x);top:var(--y);background:#d5a83f;box-shadow:0 0 0 0 #d5a83f;animation:firework 3.8s ease-out infinite;animation-delay:var(--delay,0s)}@keyframes floatBalloon{0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}10%{opacity:.8}50%{transform:translate3d(22px,-55vh,0) rotate(8deg)}90%{opacity:.7}100%{transform:translate3d(-12px,-115vh,0) rotate(-5deg);opacity:0}}@keyframes firework{0%,100%{opacity:0;box-shadow:0 0 0 0 #d5a83f,0 0 0 0 #d5a83f,0 0 0 0 #d5a83f,0 0 0 0 #d5a83f}12%{opacity:1;box-shadow:0 -34px 0 -2px #d5a83f,24px -24px 0 -2px #d77d58,34px 0 0 -2px #d5a83f,24px 24px 0 -2px #8aa77b,0 34px 0 -2px #d77d58,-24px 24px 0 -2px #d5a83f,-34px 0 0 -2px #8aa77b,-24px -24px 0 -2px #d77d58}55%{opacity:0}}main{position:relative;z-index:1}@media(prefers-reduced-motion:reduce){.celebration-bg .balloon,.celebration-bg .burst{animation:none;display:none}}
 main{width:min(760px,100%);margin:auto}.head{text-align:center;padding:20px 8px 26px}.logo{width:68px;height:68px;margin:auto;border-radius:22px;background:#e8dfc5;display:grid;place-items:center;font-size:34px;border:1px solid #c7b47f}.eyebrow{color:#8c6a2c;font-size:13px;letter-spacing:.5px;margin-top:15px}.head h1{font-size:29px;margin:9px 0}.sub{color:var(--muted);line-height:1.9;margin:0 auto;max-width:540px}.panel{background:linear-gradient(145deg,#fffdf7,#f8f2e5);border:1px solid var(--line);border-radius:22px;padding:21px;margin:14px 0;box-shadow:0 14px 35px #59431b12}.panel h2{font-size:18px;margin:0 0 12px}.notice{background:#f2ead8;border:1px solid #d8c69a;padding:14px;border-radius:14px;line-height:1.9;color:#344a38;font-size:14px}.muted{color:var(--muted);line-height:1.8;font-size:14px}.field{display:block;margin:14px 0 8px;color:#344a38;font-size:14px}.check{display:flex;align-items:flex-start;gap:10px;line-height:1.8;font-size:14px;margin:17px 0}.check input{width:18px;height:18px;accent-color:#347a54;margin-top:4px;flex-shrink:0}button{border:0;border-radius:13px;padding:13px 17px;font:inherit;font-weight:750;cursor:pointer;transition:.15s}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(135deg,#b99a58,#8c6a2c);color:#fffdf7}.secondary{background:#e8dfc5;color:#344a38;border:1px solid #c7b47f}.danger{background:#f4e3df;color:#873e37;border:1px solid #d9aaa2}.wide{width:100%}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}.status{padding:13px;border-radius:13px;background:#faf6eb;border:1px solid var(--line);line-height:1.8;font-size:14px;margin-top:13px;overflow-wrap:anywhere}.status.good{border-color:#78a98b;color:#245d3c;background:#edf6ed}.status.warn{border-color:#c7a96d;color:#73551e;background:#fbf2dc}.hidden{display:none!important}.linkbox{width:100%;padding:12px;border-radius:11px;border:1px solid #c7b47f;background:#fffdf7;color:#344a38;direction:ltr;text-align:left;font-size:13px;margin-top:8px}.pill{display:inline-block;padding:5px 10px;border-radius:30px;background:#e8dfc5;color:#344a38;font-size:12px;margin-bottom:12px}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.meta div{padding:11px;background:#f8f2e5;border:1px solid var(--line);border-radius:12px}.meta small{display:block;color:var(--muted);margin-bottom:5px}.meta b{font-size:13px;overflow-wrap:anywhere}.foot{text-align:center;color:#8193ac;font-size:12px;line-height:1.9;padding:12px 8px 25px}a{color:#9bcaff}@media(max-width:520px){body{padding:12px 10px}.panel{padding:17px}.head h1{font-size:25px}.meta{grid-template-columns:1fr 1fr}}
 [hidden]{display:none!important}#map{width:100%;border:none;height:300px;border-radius:12px;margin-top:12px}#open{display:block;text-align:center;color:#344a38;margin:14px 0}#check{font-size:13px;margin-top:12px}#stop{margin-top:10px}#status{margin-bottom:0}.head:has(+ .panel #sender[hidden]) .sub{display:none}
+#stop{margin-top:10px}.check,.notice{font-size:16px}.muted,.sub{color:#475e50}.primary{background:linear-gradient(135deg,#916f32,#73551e)}.foot{color:#546554}
 </style>
 </head>
 <body>
@@ -19,21 +20,23 @@ main{width:min(760px,100%);margin:auto}.head{text-align:center;padding:20px 8px 
 <main>
 <header class="head">
 <div class="logo">🎁</div><div class="eyebrow">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</div>
-<h1 id="title">مشاركة الموقع المباشر</h1>
-<p class="sub">شارك موقعك مع شخص تختاره. إنت اللي بتبعت الرابط بنفسك، وأي شخص معاه الرابط يقدر يشوف موقعك ويحتفظ بنسخة منه.</p>
+<h1 id="title">هدية رأس السنة</h1>
+<p class="sub" id="intro">كل سنة وإنت بخير! لو متفق على استلام هدية، تقدر تشارك موقعك المباشر مع الشخص اللي هيوصّلها.</p>
 </header>
 <article class="panel">
 <section id="sender" hidden>
-<span class="pill">بموافقتك فقط</span>
-<h2>مشاركة موقعي</h2>
+<span class="pill">هدية بمحبة</span>
+<h2>مشاركة الموقع لاستلام الهدية</h2>
 <div style="text-align:center;background:#f2ead8;border:2px solid #b99a58;border-radius:18px;padding:18px 12px;margin:14px 0 18px">
 <div style="font-size:14px;color:#73551e;margin-bottom:5px">أقصى مدة للمشاركة</div>
 <div style="font-size:clamp(34px,9vw,48px);font-weight:850;color:#8c6a2c;line-height:1.25">١٥ دقيقة</div>
 <div style="font-size:13px;color:#68796b;margin-top:6px">محاولة تحديث كل ١٠ ثوانٍ والصفحة مفتوحة</div>
 </div>
-<p class="muted" style="text-align:center">بعد موافقتك، هنحفظ موقعك الدقيق مشفّرًا على Firebase.</p>
-<button class="primary wide" id="start">أوافق وأبدأ مشاركة موقعي</button>
-<p class="muted" style="font-size:12px;margin:10px 2px 0">تقدر توقف المشاركة في أي وقت. التحديثات بتتوقف مؤقتًا لما تخفي الصفحة وبتستأنف لما ترجع قبل انتهاء المدة.</p>
+<p class="notice">المشاركة اختيارية. إنت اللي بتختار المستلم وتبعت له الرابط بنفسك. مفيش إرسال تلقائي بالبريد. أي حد معاه الرابط يقدر يشوف موقعك ويحتفظ بنسخة منه.</p>
+<p class="muted">تقدر توقف المشاركة في أي وقت من الزر الأحمر. التحديثات بتقف مؤقتًا لما تخفي الصفحة وبتستأنف لما ترجع خلال المدة.</p>
+<label class="check"><input type="checkbox" id="consent" autocomplete="off"><span>أوافق على حفظ موقعي الدقيق مشفّرًا على Firebase وإنشاء رابط مباشر لمدة أقصاها ١٥ دقيقة.</span></label>
+<button class="primary wide" id="start" disabled>بدء مشاركة موقعي المباشر</button>
+
 <button class="danger wide" id="stop" disabled>إيقاف مشاركة الموقع</button>
 </section>
 <p class="status" id="status" role="status">لم تتم مشاركة أي موقع.</p>
@@ -66,9 +69,13 @@ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const keyFor=b=>crypto.subtle.importKey("raw",b,"AES-GCM",false,["encrypt","decrypt"]);
 const duration=900000;
 let session=null;
+const consent=$("consent");
+consent.checked=false;
+consent.onchange=()=>{$("start").disabled=!!session||!consent.checked};
 $("check").onclick=async()=>{
  if(session)return;
  $("check").disabled=$("start").disabled=true;
+ consent.disabled=true;
  let step="تسجيل الدخول المجهول",cleanup,expired=false;
  const timer=setTimeout(()=>{
   expired=true;
@@ -99,7 +106,7 @@ $("check").onclick=async()=>{
   if(cleanup)cleanup().catch(()=>{});
  }finally{
   clearTimeout(timer);
-  $("check").disabled=$("start").disabled=false;
+  consent.disabled=$("check").disabled=false; consent.onchange();
  }
 };
 function stop(message){
@@ -109,7 +116,7 @@ function stop(message){
  clearInterval(s.timer);
  clearTimeout(s.deadline);
  $("actions").hidden=$("stop").disabled=true;
- $("check").disabled=$("start").disabled=false;
+ consent.disabled=$("check").disabled=false; consent.checked=false; consent.onchange();
  $("link").value=$("notice").textContent="";
  status(message);
  if(s.ref)s.api.remove(s.ref).catch(()=>{if(!session)status(message+" تعذر تأكيد حذف آخر تحديث.")});
@@ -141,10 +148,11 @@ async function publish(s){
  }finally{s.busy=false}
 }
 $("start").onclick=async()=>{
- if(session)return;
+ if(session||!consent.checked||consent.disabled)return;
  if(!navigator.geolocation||!window.isSecureContext||!crypto.subtle)return status("افتح الصفحة في متصفح حديث عبر HTTPS.");
  const s=session={end:Date.now()+duration};
  $("check").disabled=$("start").disabled=true;
+ consent.disabled=true;
  $("stop").disabled=false;
  status("جارٍ الاتصال بخدمة المشاركة…");
  s.deadline=setTimeout(()=>stop("انتهت مدة المشاركة."),duration);
@@ -204,6 +212,7 @@ function render(){
 $("show").onclick=()=>{$("show").hidden=true;$("map").hidden=false;render()};
 async function view(){
  $("title").textContent="مشاهدة الموقع المباشر";
+ $("intro").textContent="هنا تقدر تتابع الموقع اللي اتشارك معاك لحد ما تنتهي المشاركة.";
  const [id,secret]=location.hash.slice(1).split(".");
  if(!/^[a-f0-9]{32}$/.test(id)||!secret)return hide("الرابط قديم أو ناقص. اطلب رابط مشاركة جديد.");
  status("جارٍ الاتصال…");
